@@ -578,7 +578,8 @@ class MainWindow(QMainWindow):
         stats_data = {
             'money': ssl_value.get("money", 0),
             'xp': ssl_value.get("xp", 0),
-            'companyName': ssl_value.get("companyName", "")
+            'companyName': ssl_value.get("companyName", ""),
+            'quarryZones': ssl_value.get("hardmodeOptions", {}).get("quarryZones", 0)
         }
         self.stats_panel.set_stats_data(stats_data)
         completed = set(ssl_value.get("completedLevels", []))
@@ -651,6 +652,11 @@ class MainWindow(QMainWindow):
             ssl_value["money"] = stats_data['money']
             ssl_value["xp"] = stats_data['xp']
             ssl_value["companyName"] = stats_data['company_name']
+            hardmode_options = ssl_value.get("hardmodeOptions")
+            if not isinstance(hardmode_options, dict):
+                hardmode_options = {}
+                ssl_value["hardmodeOptions"] = hardmode_options
+            hardmode_options["quarryZones"] = stats_data['quarry_zones']
             if hasattr(self, 'levels_widgets'):
                 unlocked = []
                 completed = []
@@ -893,15 +899,19 @@ class StatsPanel(BasePanel):
         self.money_entry = StyleManager.create_input_field(PLACEHOLDER_MONEY)
         self.xp_entry = StyleManager.create_input_field(PLACEHOLDER_XP) 
         self.company_name_entry = StyleManager.create_input_field(PLACEHOLDER_COMPANY)
+        self.quarry_zones_spin = StyleManager.create_spinbox(0, 100, 0)
         money_label = QLabel(LABEL_MONEY)
         money_label.setStyleSheet(StyleManager.get_style('form_label'))
         xp_label = QLabel(LABEL_XP)
         xp_label.setStyleSheet(StyleManager.get_style('form_label'))
         company_label = QLabel(LABEL_COMPANY_NAME)
         company_label.setStyleSheet(StyleManager.get_style('form_label'))
+        quarry_label = QLabel(LABEL_HARDMODE_QUARRY_ZONES)
+        quarry_label.setStyleSheet(StyleManager.get_style('form_label'))
         form_layout.addRow(money_label, self.money_entry)
         form_layout.addRow(xp_label, self.xp_entry)
         form_layout.addRow(company_label, self.company_name_entry)
+        form_layout.addRow(quarry_label, self.quarry_zones_spin)
         self.add_layout(form_layout)
         quick_panel = QuickButtonPanel(LABEL_QUICK_ACTIONS)
         quick_panel.add_button(BUTTON_100K, lambda: self.money_entry.setText("100000"))
@@ -914,12 +924,14 @@ class StatsPanel(BasePanel):
         return {
             'money': int(self.money_entry.text() or 0),
             'xp': int(self.xp_entry.text() or 0),
-            'company_name': self.company_name_entry.text() or ""
+            'company_name': self.company_name_entry.text() or "",
+            'quarry_zones': int(self.quarry_zones_spin.value())
         }
     def set_stats_data(self, data: dict):
         self.money_entry.setText(str(data.get('money', 0)))
         self.xp_entry.setText(str(data.get('xp', 0)))
         self.company_name_entry.setText(data.get('companyName', ''))
+        self.quarry_zones_spin.setValue(int(data.get('quarryZones', 0)))
 class LevelsPanel(BasePanel):
     TABLE_COLUMNS = [
         LABEL_LEVEL_NAME, LABEL_UNLOCKED, LABEL_COMPLETED, LABEL_PROGRESS_PERCENT,
